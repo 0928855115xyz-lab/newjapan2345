@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 京阪神精緻之旅</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #4568DC; /* 頂部漸層藍 */
+            --secondary-blue: #B06AB3;
+            --bg-color: #F0F2F5;
+            --card-bg: #FFFFFF;
+            --text-main: #333333;
+            --text-sub: #666666;
+            --note-bg: #FFF8E1; /* 黃色筆記背景 */
+            --note-text: #F57F17;
+            --cost-color: #E53935; /* 費用紅色 */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+        
+        body { background-color: var(--bg-color); color: var(--text-main); padding-bottom: 50px; }
+
+        /* 頂部導航區 */
+        .header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            padding: 20px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 { font-size: 1.2rem; font-weight: bold; margin-bottom: 5px; }
+        .header p { font-size: 0.8rem; opacity: 0.9; }
+
+        /* 分頁按鈕 (Tabs) */
+        .nav-tabs {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            margin-top: 15px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background-color: white;
+            color: var(--primary-blue);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* 內容區塊 */
+        .tab-content { display: none; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 行程卡片 */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary-blue);
+        }
+
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .time-badge { background-color: #E3F2FD; color: #1565C0; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.9rem; }
+        .cost-badge { color: var(--cost-color); font-size: 0.85rem; font-weight: bold; }
+
+        .card-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; }
+        .card-title i { margin-right: 8px; color: var(--primary-blue); width: 20px; text-align: center; }
+
+        .card-detail { font-size: 0.9rem; color: var(--text-sub); line-height: 1.5; margin-left: 28px; }
+
+        /* 黃色筆記區塊 */
+        .note-box {
+            background-color: var(--note-bg);
+            color: var(--note-text);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            margin-left: 28px;
+            border: 1px dashed #FFD54F;
+        }
+
+        .note-box strong { display: block; margin-bottom: 3px; }
+
+        /* 表格樣式 (用於 Summary) */
+        .summary-table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; }
+        .summary-table th, .summary-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        .summary-table th { background-color: #E3F2FD; color: #1565C0; font-weight: bold; }
+        .summary-table tr:last-child td { border-bottom: none; }
+        .highlight-time { color: #D32F2F; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>✈️ 2026 京阪神精緻之旅</h1>
+        <p>Feb 09 - Feb 12, 2026 | 4 人自由行</p>
+        
+        <div class="nav-tabs">
+            <div class="tab-btn active" onclick="openTab(event, 'day2')">D2<br><span style="font-size:0.7em">神戶</span></div>
+            <div class="tab-btn" onclick="openTab(event, 'day3')">D3<br><span style="font-size:0.7em">京都</span></div>
+            <div class="tab-btn" onclick="openTab(event, 'day4')">D4<br><span style="font-size:0.7em">嵐山宇治</span></div>
+            <div class="tab-btn" onclick="openTab(event, 'day5')">D5<br><span style="font-size:0.7em">大阪</span></div>
+            <div class="tab-btn" onclick="openTab(event, 'summary')">時刻表<br><span style="font-size:0.7em">交通總覽</span></div>
+        </div>
+    </div>
+
+    <div id="day2" class="tab-content active">
+        <div class="card">
+            <div class="card-header"><span class="time-badge">09:00</span> <span class="cost-badge">Port Liner</span></div>
+            <div class="card-title"><i class="fas fa-train"></i> 前往神戶動物王國</div>
+            <div class="card-detail">從三宮站搭乘 Port Liner 港灣人工島線。</div>
+            <div class="note-box"><strong>💡 領隊筆記</strong>於「京電腦前(神戶動物王國)」站下車，就在門口。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">09:30</span> <span class="cost-badge">門票自理</span></div>
+            <div class="card-title"><i class="fas fa-paw"></i> 神戶動物王國</div>
+            <div class="card-detail">全天候室內動植物園，必看水豚君、鯨頭鸛。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">13:00</span> <span class="cost-badge">午餐</span></div>
+            <div class="card-title"><i class="fas fa-utensils"></i> 神戶牛鐵板燒</div>
+            <div class="card-detail">返回三宮站，享用 Steak Land 或 Mouriya 商業午餐。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">15:00</span> <span class="cost-badge">纜車票</span></div>
+            <div class="card-title"><i class="fas fa-mountain"></i> 布引香草園</div>
+            <div class="card-detail">搭乘夢風船纜車上山，俯瞰神戶港美景與香草花園。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">18:00</span> <span class="cost-badge">夜景</span></div>
+            <div class="card-title"><i class="fas fa-camera"></i> Mosaic 廣場 & 神戶塔</div>
+            <div class="card-detail">神戶港灣散步，拍攝紅色神戶塔，晚餐於商場內解決。</div>
+        </div>
+    </div>
+
+    <div id="day3" class="tab-content">
+        <div class="card">
+            <div class="card-header"><span class="time-badge">10:00</span> <span class="cost-badge">JR 新快速</span></div>
+            <div class="card-title"><i class="fas fa-suitcase"></i> 移動至京都</div>
+            <div class="card-detail">搭乘 JR 新快速列車直達京都站 (約 57 分鐘)。</div>
+            <div class="note-box"><strong>💡 住宿資訊</strong>抵達後先至「空庭露台京都」寄放行李。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">12:00</span> <span class="cost-badge">午餐</span></div>
+            <div class="card-title"><i class="fas fa-utensils"></i> 祇園周邊午餐</div>
+            <div class="card-detail">推薦天周 (天婦羅) 或 鍵善良房。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">14:00</span> <span class="cost-badge">人多注意</span></div>
+            <div class="card-title"><i class="fas fa-torii-gate"></i> 清水寺 & 二三年坂</div>
+            <div class="card-detail">參觀清水舞台，沿著二三年坂散步購物。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">18:00</span> <span class="cost-badge">晚餐</span></div>
+            <div class="card-title"><i class="fas fa-star"></i> 八坂神社 & 先斗町</div>
+            <div class="card-detail">傍晚參觀八坂神社亮燈，晚餐於先斗町或鴨川畔享用。</div>
+        </div>
+    </div>
+
+    <div id="day4" class="tab-content">
+        <div class="card">
+            <div class="card-header"><span class="time-badge">08:30</span> <span class="cost-badge">¥230</span></div>
+            <div class="card-title"><i class="fas fa-train"></i> 出發：前往嵐山</div>
+            <div class="card-detail">河原町站上車 (阪急電鐵)，於「桂」站轉乘嵐山線。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">09:00</span> <span class="cost-badge">觀光</span></div>
+            <div class="card-title"><i class="fas fa-tree"></i> 嵐山散策</div>
+            <div class="card-detail">渡月橋南側下車後，過橋即達景點核心區 (竹林小徑)。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">12:30</span> <span class="cost-badge">Lunch</span></div>
+            <div class="card-title"><i class="fas fa-utensils"></i> 嵐山午餐</div>
+            <div class="card-detail">推薦在嵐山大街用餐 (天龍寺周邊)，餐後往 JR 車站移動。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">13:30</span> <span class="cost-badge">¥510 (JR)</span></div>
+            <div class="card-title"><i class="fas fa-train"></i> 跨區：前往宇治</div>
+            <div class="card-detail">JR 嵯峨嵐山 → 京都站(轉乘) → 宇治。車程約 1 小時。</div>
+            <div class="note-box"><strong>💡 步行提醒</strong>JR 嵯峨嵐山站距離渡月橋約 15 分鐘，請預留走路時間。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">14:30</span> <span class="cost-badge">觀光</span></div>
+            <div class="card-title"><i class="fas fa-camera"></i> 宇治風光</div>
+            <div class="card-detail">參觀國寶鳳凰堂 (平等院)，商店街品嚐抹茶名店。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">17:00</span> <span class="cost-badge">¥410</span></div>
+            <div class="card-title"><i class="fas fa-home"></i> 返回飯店</div>
+            <div class="card-detail">宇治 → 東福寺(轉乘) → 祇園四條，步行回空庭露台飯店。</div>
+        </div>
+
+         <div class="card">
+            <div class="card-header"><span class="time-badge">18:00</span> <span class="cost-badge">Dinner</span></div>
+            <div class="card-title"><i class="fas fa-utensils"></i> 京都晚餐</div>
+            <div class="card-detail">飯店周邊四條河原町非常熱鬧，選擇多樣不需趕路。</div>
+        </div>
+    </div>
+
+    <div id="day5" class="tab-content">
+        <div class="card" style="border-left-color: #E53935;">
+             <div class="card-header"><span class="time-badge">09:31</span> <span class="cost-badge">¥410</span></div>
+            <div class="card-title"><i class="fas fa-train"></i> 離開京都 (阪急準急)</div>
+            <div class="card-detail">京都河原町站 (2號月台) 上車，搭至「淡路站」準備轉乘。</div>
+            <div class="note-box"><strong>⚠️ 重要轉乘</strong>09:31 發車，10:14 抵達淡路站。需下車換月台。</div>
+        </div>
+
+        <div class="card" style="border-left-color: #E53935;">
+            <div class="card-header"><span class="time-badge">10:18</span> <span class="cost-badge">¥240</span></div>
+            <div class="card-title"><i class="fas fa-exchange-alt"></i> 轉乘堺筋線</div>
+            <div class="card-detail">淡路站轉乘 (往天下茶屋方向)，抵達「惠美須町站」3號出口。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">11:00</span> <span class="cost-badge">門票自理</span></div>
+            <div class="card-title"><i class="fas fa-tower-broadcast"></i> 通天閣觀光</div>
+            <div class="card-detail">體驗 TOWER SLIDER 溜滑梯，展望台看大阪風景、拍比利肯福神。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">13:30</span> <span class="cost-badge">Lunch</span></div>
+            <div class="card-title"><i class="fas fa-utensils"></i> 新世界午餐</div>
+            <div class="card-detail">推薦：串炸達摩 (通天閣店) 或是平價新鮮的「六鮮壽司」。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">14:40</span> <span class="cost-badge">¥190</span></div>
+            <div class="card-title"><i class="fas fa-subway"></i> 移動：往心齋橋</div>
+            <div class="card-detail">從「動物園前站」搭乘御堂筋線，直達「心齋橋站」站區核心。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">15:00</span> <span class="cost-badge">Shopping</span></div>
+            <div class="card-title"><i class="fas fa-shopping-bag"></i> 心齋橋散策</div>
+            <div class="card-detail">心齋橋筋商店街、大丸百貨、道頓堀跑跑人合照。</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span class="time-badge">18:30</span> <span class="cost-badge">¥240</span></div>
+            <div class="card-title"><i class="fas fa-subway"></i> 回程：前往新大阪</div>
+            <div class="card-detail">搭御堂筋線往「新大阪」方向，4號出口直達飯店。</div>
+        </div>
+
+        <div class="card" style="border-left-color: #4CAF50;">
+            <div class="card-header"><span class="time-badge">19:00</span> <span class="cost-badge">Check-in</span></div>
+            <div class="card-title"><i class="fas fa-bed"></i> 入住 & 晚餐</div>
+            <div class="card-detail">入住 karaksa hotel grande 新大阪 Tower。晚餐推薦：蔥燒山本 或 燒肉匠。</div>
+        </div>
+    </div>
+
+    <div id="summary" class="tab-content">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-list-alt"></i> 交通發車時刻總表</div>
+            <div class="note-box" style="margin-left:0; margin-bottom:15px;">
+                <strong>⚠️ 領隊注意</strong>
+                Day 5 請務必提早 5-10 分鐘抵達月台，避免錯過轉乘。
+            </div>
+            
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>路段</th>
+                        <th>發車</th>
+                        <th>抵達/轉乘</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="2">Day 4</td>
+                        <td>河原町 → 嵐山</td>
+                        <td class="highlight-time">08:30</td>
+                        <td>08:50 (桂站轉)</td>
+                    </tr>
+                    <tr>
+                        <td>嵐山 → 宇治</td>
+                        <td class="highlight-time">13:30</td>
+                        <td>14:30 (抵達)</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="3">Day 5</td>
+                        <td>京都 → 淡路</td>
+                        <td class="highlight-time">09:31</td>
+                        <td>10:14 (下車)</td>
+                    </tr>
+                    <tr>
+                        <td>淡路 → 惠美須町</td>
+                        <td class="highlight-time">10:18</td>
+                        <td>10:40 (抵達)</td>
+                    </tr>
+                    <tr>
+                        <td>心齋橋 → 新大阪</td>
+                        <td class="highlight-time">18:30</td>
+                        <td>18:44 (抵達)</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="margin-top:20px; text-align:center; font-size:0.8rem; color:#666;">
+                本日(Day 5) 4人交通總預算：4,320 JPY (約台幣 $950)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            
+            // 隱藏所有內容
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+
+            // 移除按鈕 active 狀態
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+
+            // 顯示目前點擊的內容
+            document.getElementById(tabName).style.display = "block";
+            // 稍微延遲加入 active class 以觸發動畫
+            setTimeout(() => {
+                document.getElementById(tabName).classList.add("active");
+            }, 10);
+            
+            evt.currentTarget.className += " active";
+        }
+    </script>
+
+</body>
+</html>
